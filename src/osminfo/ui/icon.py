@@ -46,12 +46,15 @@ def qgis_icon(icon_name: str) -> QIcon:
     :rtype: QIcon
     """
     icon = QgsApplication.getThemeIcon(icon_name)
-    if icon.isNull():
-        icon = QIcon(f":images/themes/default/{icon_name}")
-    if icon.isNull():
-        icon = QIcon(f":images/themes/default/propertyicons/{icon_name}")
-    if icon.isNull():
-        icon = QIcon(f":images/themes/default/console/{icon_name}")
+    if not icon.isNull():
+        return icon
+
+    for prefix in ("", "propertyicons/", "console/"):
+        path = f":/images/themes/default/{prefix}{icon_name}"
+        if QFile(path).exists():
+            icon = QIcon(path)
+            if not icon.isNull():
+                return icon
     return icon
 
 
